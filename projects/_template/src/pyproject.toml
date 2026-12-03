@@ -1,0 +1,10 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "project_pkg"
+version = "0.1.0"
+description = "Template project package – pure-Python business logic"
+requires-python = ">=3.11"
+dependencies = []

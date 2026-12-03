@@ -1,0 +1,11 @@
+# Add DLT pipelines, additional jobs, or model serving endpoints here.
+# Example:
+#
+# resources:
+#   pipelines:
+#     my_pipeline:
+#       name: "${bundle.name}_pipeline"
+#       target: ${bundle.target}
+#       libraries:
+#         - notebook:
+#             path: ./notebooks/pipeline.py

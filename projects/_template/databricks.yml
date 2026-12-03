@@ -1,0 +1,50 @@
+bundle:
+  name: template_project
+
+workspace:
+  host: ${var.databricks_host}
+
+variables:
+  databricks_host:
+    description: "Databricks workspace URL"
+    default: "https://your-workspace.azuredatabricks.net"
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: ${var.databricks_host}
+      root_path: ~/.bundle/${bundle.name}/dev
+    variables:
+      databricks_host: ${var.databricks_host}
+
+  prod:
+    mode: production
+    workspace:
+      host: ${var.databricks_host}
+      root_path: /Shared/bundles/${bundle.name}/prod
+    run_as:
+      service_principal_name: ${var.service_principal}
+    variables:
+      databricks_host: ${var.databricks_host}
+
+resources:
+  jobs:
+    main_job:
+      name: "${bundle.name}_main_job"
+      tasks:
+        - task_key: main_task
+          notebook_task:
+            notebook_path: ./notebooks/main.py
+            source: WORKSPACE
+          job_cluster_key: default_cluster
+      job_clusters:
+        - job_cluster_key: default_cluster
+          new_cluster:
+            spark_version: "15.4.x-scala2.12"
+            node_type_id: Standard_DS3_v2
+            num_workers: 1
+
+include:
+  - resources/*.yml
