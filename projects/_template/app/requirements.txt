@@ -1,3 +1,4 @@
 streamlit>=1.35.0
 pandas>=2.0.0
-# Add project-specific deps below; core_utils is installed via pip install -e ../../packages/core_utils
+core_utils @ file:///packages/core_utils
+# Add project-specific deps below

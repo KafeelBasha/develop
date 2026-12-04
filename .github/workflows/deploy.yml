@@ -1,0 +1,34 @@
+name: Deploy to Streamlit
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    name: Deploy Streamlit App
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install streamlit>=1.35.0
+          pip install -e packages/core_utils
+          pip install -e projects/_template/src
+
+      - name: Deploy to Streamlit Community Cloud
+        env:
+          STREAMLIT_EMAIL: ${{ secrets.STREAMLIT_EMAIL }}
+          STREAMLIT_API_KEY: ${{ secrets.STREAMLIT_API_KEY }}
+        run: |
+          # Streamlit Community Cloud uses a git-based deploy; tag this commit
+          # Actual deploy happens via the Streamlit Cloud dashboard auto-sync to main branch
+          echo "✅ Merge to main complete. Streamlit Cloud will auto-deploy if connected."
+          echo "📌 To connect: https://share.streamlit.io → New app → Repo: KafeelBasha/develop → Branch: main → Path: projects/_template/app/streamlit_app.py"

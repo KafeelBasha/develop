@@ -54,6 +54,7 @@ jobs:
   bundle-validate:
     name: Bundle validate (${{ github.base_ref == 'main' && 'prod' || 'dev' }})
     runs-on: ubuntu-latest
+    if: secrets.DATABRICKS_HOST != ''
     env:
       DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
       DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
