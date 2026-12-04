@@ -23,7 +23,7 @@ jobs:
           python-version: "3.11"
 
       - name: Install ruff
-        run: pip install ruff>=0.4
+        run: pip install "ruff>=0.4"
 
       - name: ruff check
         run: ruff check .
@@ -44,7 +44,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install pytest>=8.0
+          pip install "pytest>=8.0"
           pip install -e packages/core_utils
           pip install -e projects/_template/src
 

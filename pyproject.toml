@@ -1,10 +1,7 @@
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
-
 # ---------------------------------------------------------------------------
 # Workspace-level tool configuration (ruff, pytest).
-# Individual project packages carry their own [project] tables.
+# This is NOT a buildable package — no [build-system] or [project] table.
+# Individual project packages carry their own pyproject.toml files.
 # ---------------------------------------------------------------------------
 
 [tool.ruff]

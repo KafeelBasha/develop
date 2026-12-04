@@ -37,6 +37,3 @@ htmlcov/
 # Temporary
 *.tmp
 *.bak
-
-# Stray nested clone (not part of monorepo)
-/develop/
