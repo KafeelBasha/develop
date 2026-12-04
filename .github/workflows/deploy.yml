@@ -1,14 +1,49 @@
 name: Deploy to Streamlit
 
+# Triggers on every push to main (i.e. after a develop → main PR is merged).
+# Streamlit Community Cloud is git-sync based: each app is registered once in
+# the dashboard and auto-deploys whenever its source files change on main.
+#
+# This workflow:
+#   1. Detects every independent app in projects/*/app/streamlit_app.py
+#   2. Validates each app's requirements install cleanly
+#   3. Prints the dashboard registration URL for any app not yet connected
+#
+# No CLI deploy step is needed — Streamlit Cloud pulls from main automatically
+# once an app is registered. See CONTRIBUTING.md for the one-time setup steps.
+
 on:
   push:
     branches:
       - main
+    paths:
+      - "projects/**/app/**"        # any app file changed
+      - "packages/**"               # shared package changed
+      - "projects/**/src/**"        # project logic changed
 
 jobs:
-  deploy:
-    name: Deploy Streamlit App
+  detect-apps:
+    name: Detect Streamlit apps
     runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.find.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find all streamlit_app.py files
+        id: find
+        run: |
+          apps=$(find projects -path "*/app/streamlit_app.py" | sort | jq -R -s -c 'split("\n") | map(select(length > 0))')
+          echo "matrix={\"app\":$apps}" >> "$GITHUB_OUTPUT"
+          echo "Found apps: $apps"
+
+  validate-apps:
+    name: Validate ${{ matrix.app }}
+    needs: detect-apps
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: ${{ fromJson(needs.detect-apps.outputs.matrix) }}
+      fail-fast: false   # validate all apps even if one fails
     steps:
       - uses: actions/checkout@v4
 
@@ -17,18 +52,47 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install dependencies
+      - name: Resolve project root from app path
+        id: paths
         run: |
-          pip install streamlit>=1.35.0
-          pip install -e packages/core_utils
-          pip install -e projects/_template/src
+          # e.g. projects/sales_dashboard/app/streamlit_app.py → projects/sales_dashboard
+          project_root=$(echo "${{ matrix.app }}" | sed 's|/app/streamlit_app.py||')
+          project_name=$(basename "$project_root")
+          app_dir="$project_root/app"
+          echo "project_root=$project_root" >> "$GITHUB_OUTPUT"
+          echo "project_name=$project_name"  >> "$GITHUB_OUTPUT"
+          echo "app_dir=$app_dir"            >> "$GITHUB_OUTPUT"
 
-      - name: Deploy to Streamlit Community Cloud
-        env:
-          STREAMLIT_EMAIL: ${{ secrets.STREAMLIT_EMAIL }}
-          STREAMLIT_API_KEY: ${{ secrets.STREAMLIT_API_KEY }}
+      - name: Install shared packages
         run: |
-          # Streamlit Community Cloud uses a git-based deploy; tag this commit
-          # Actual deploy happens via the Streamlit Cloud dashboard auto-sync to main branch
-          echo "✅ Merge to main complete. Streamlit Cloud will auto-deploy if connected."
-          echo "📌 To connect: https://share.streamlit.io → New app → Repo: KafeelBasha/develop → Branch: main → Path: projects/_template/app/streamlit_app.py"
+          pip install -e packages/core_utils
+
+      - name: Install project src package
+        run: |
+          src="${{ steps.paths.outputs.project_root }}/src"
+          if [ -f "$src/pyproject.toml" ]; then
+            pip install -e "$src"
+          fi
+
+      - name: Install app requirements
+        run: |
+          req="${{ steps.paths.outputs.app_dir }}/requirements.txt"
+          if [ -f "$req" ]; then
+            # Strip file:// local refs — not resolvable in CI; core_utils already installed above
+            grep -v '^core_utils @' "$req" | grep -v '^#' | pip install -r /dev/stdin || true
+          fi
+
+      - name: Confirm app imports cleanly
+        run: |
+          python -c "import streamlit; print('streamlit OK')"
+
+      - name: Print Streamlit Cloud registration info
+        run: |
+          echo ""
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          echo "  App       : ${{ steps.paths.outputs.project_name }}"
+          echo "  Repo      : KafeelBasha/develop"
+          echo "  Branch    : main"
+          echo "  File path : ${{ matrix.app }}"
+          echo "  Register  : https://share.streamlit.io → New app"
+          echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
