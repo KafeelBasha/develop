@@ -33,7 +33,8 @@ jobs:
       - name: Find all streamlit_app.py files
         id: find
         run: |
-          apps=$(find projects -path "*/app/streamlit_app.py" | sort | jq -R -s -c 'split("\n") | map(select(length > 0))')
+          # Exclude _template — it is a blueprint, not a deployable app
+          apps=$(find projects -path "*/app/streamlit_app.py" ! -path "projects/_template/*" | sort | jq -R -s -c 'split("\n") | map(select(length > 0))')
           echo "matrix={\"app\":$apps}" >> "$GITHUB_OUTPUT"
           echo "Found apps: $apps"
 

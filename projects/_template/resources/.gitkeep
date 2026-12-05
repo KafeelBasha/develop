@@ -1,0 +1,17 @@
+# This directory holds additional DAB resource YAML fragments
+# (pipelines, model serving endpoints, etc.)
+#
+# Example — add a DLT pipeline:
+#
+# resources:
+#   pipelines:
+#     my_pipeline:
+#       name: "${bundle.name}_pipeline"
+#       target: ${bundle.target}
+#       libraries:
+#         - notebook:
+#             path: ./notebooks/pipeline.py
+#
+# Then uncomment in databricks.yml:
+#   include:
+#     - resources/*.yml

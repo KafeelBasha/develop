@@ -116,7 +116,9 @@ Notebooks in `projects/*/notebooks/` must import logic from `src/`, not define i
 ```python
 # ✅ correct
 from my_app_pkg.transform import run_transform
+
 result = run_transform(spark)
+
 
 # ❌ avoid
 def transform(df):  # logic defined in notebook cannot be unit-tested
