@@ -1,4 +1,5 @@
 """Structured logging helpers shared across all projects."""
+
 from __future__ import annotations
 
 import logging

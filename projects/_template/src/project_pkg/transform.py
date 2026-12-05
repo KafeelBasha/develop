@@ -3,6 +3,7 @@
 Databricks jobs import this via the installed wheel;
 Streamlit imports it directly from the monorepo source.
 """
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING

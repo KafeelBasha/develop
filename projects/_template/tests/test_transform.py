@@ -2,6 +2,7 @@
 
 Runs without a live Spark session by mocking SparkSession.
 """
+
 from __future__ import annotations
 
 import sys

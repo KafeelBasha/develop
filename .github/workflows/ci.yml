@@ -3,8 +3,8 @@ name: CI
 on:
   pull_request:
     branches:
-      - develop   # PRs targeting develop  → validate dev target
-      - main      # PRs targeting main     → validate prod target
+      - develop   # PRs targeting develop → validate dev target
+      - main      # PRs targeting main    → validate prod target
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -23,7 +23,7 @@ jobs:
           python-version: "3.11"
 
       - name: Install ruff
-        run: pip install ruff>=0.4
+        run: pip install "ruff>=0.4"
 
       - name: ruff check
         run: ruff check .
@@ -44,32 +44,54 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install pytest>=8.0
+          pip install "pytest>=8.0"
           pip install -e packages/core_utils
-          pip install -e projects/_template/src
+          # Install all project src packages dynamically
+          for src in projects/*/src; do
+            if [ -f "$src/pyproject.toml" ]; then
+              pip install -e "$src"
+            fi
+          done
 
       - name: Run pytest
-        run: pytest
+        run: |
+          # Auto-discover testpaths: all projects/*/tests + packages/*/tests
+          pytest $(find projects -type d -name tests ! -path "*/_template/*" -o -path "projects/_template/tests" | sort | tr '\n' ' ') packages/core_utils/tests
 
   bundle-validate:
-    name: Bundle validate (${{ github.base_ref == 'main' && 'prod' || 'dev' }})
+    name: Bundle validate
     runs-on: ubuntu-latest
+    # secrets context is not available in job-level if: conditions.
+    # We pass the secret as an env var and check it inside the step instead.
     env:
       DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
       DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
+      - name: Skip if Databricks not configured
+        id: check
+        run: |
+          if [ -z "$DATABRICKS_HOST" ]; then
+            echo "DATABRICKS_HOST secret not set — skipping bundle validate"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Set up Python
+        if: steps.check.outputs.skip == 'false'
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
       - name: Install Databricks CLI
+        if: steps.check.outputs.skip == 'false'
         run: |
           curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
 
       - name: Determine target
+        if: steps.check.outputs.skip == 'false'
         id: target
         run: |
           if [ "${{ github.base_ref }}" = "main" ]; then
@@ -79,5 +101,6 @@ jobs:
           fi
 
       - name: Validate bundle
+        if: steps.check.outputs.skip == 'false'
         working-directory: projects/_template
         run: databricks bundle validate -t ${{ steps.target.outputs.target }}

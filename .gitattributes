@@ -1,0 +1,8 @@
+# Enforce LF line endings for all text files in CI (prevents ruff format failures on Windows)
+* text=auto eol=lf
+
+# Explicitly binary — never convert
+*.png  binary
+*.jpg  binary
+*.whl  binary
+*.zip  binary

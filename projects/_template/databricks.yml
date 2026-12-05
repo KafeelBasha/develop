@@ -8,26 +8,23 @@ variables:
   databricks_host:
     description: "Databricks workspace URL"
     default: "https://your-workspace.azuredatabricks.net"
+  service_principal:
+    description: "Service principal name for prod run_as"
+    default: ""
 
 targets:
   dev:
     mode: development
     default: true
     workspace:
-      host: ${var.databricks_host}
       root_path: ~/.bundle/${bundle.name}/dev
-    variables:
-      databricks_host: ${var.databricks_host}
 
   prod:
     mode: production
     workspace:
-      host: ${var.databricks_host}
       root_path: /Shared/bundles/${bundle.name}/prod
     run_as:
       service_principal_name: ${var.service_principal}
-    variables:
-      databricks_host: ${var.databricks_host}
 
 resources:
   jobs:
@@ -46,5 +43,6 @@ resources:
             node_type_id: Standard_DS3_v2
             num_workers: 1
 
-include:
-  - resources/*.yml
+# Uncomment and add resource files to resources/ as your project grows:
+# include:
+#   - resources/*.yml
