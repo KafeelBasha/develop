@@ -46,10 +46,17 @@ jobs:
         run: |
           pip install "pytest>=8.0"
           pip install -e packages/core_utils
-          pip install -e projects/_template/src
+          # Install all project src packages dynamically
+          for src in projects/*/src; do
+            if [ -f "$src/pyproject.toml" ]; then
+              pip install -e "$src"
+            fi
+          done
 
       - name: Run pytest
-        run: pytest
+        run: |
+          # Auto-discover testpaths: all projects/*/tests + packages/*/tests
+          pytest $(find projects -type d -name tests ! -path "*/_template/*" -o -path "projects/_template/tests" | sort | tr '\n' ' ') packages/core_utils/tests
 
   bundle-validate:
     name: Bundle validate
