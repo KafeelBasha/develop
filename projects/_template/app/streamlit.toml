@@ -1,0 +1,27 @@
+# Streamlit Cloud deployment manifest
+# -------------------------------------------------
+# Fill this file when you register the app on
+# https://share.streamlit.io for the first time.
+#
+# INSTRUCTIONS:
+#   1. Go to https://share.streamlit.io → New app
+#   2. Set:
+#        Repository : KafeelBasha/develop
+#        Branch     : main
+#        Main file  : projects/<your_app>/app/streamlit_app.py
+#        App URL    : <your-chosen-slug>   ← set the slug here too
+#   3. After deployment, copy the final URL into [deployment].url below
+#   4. Commit this file — it becomes the source of truth for the app URL
+
+[app]
+name        = "template_project"          # human-readable display name
+description = "Template project — replace with your app description"
+owner       = "KafeelBasha"
+
+[deployment]
+repo        = "KafeelBasha/develop"
+branch      = "main"
+main_file   = "projects/_template/app/streamlit_app.py"
+slug        = ""          # e.g. "kafeel-template" → https://kafeel-template.streamlit.app
+url         = ""          # filled after first deploy, e.g. "https://kafeel-template.streamlit.app"
+status      = "not_deployed"   # not_deployed | active | paused | retired
