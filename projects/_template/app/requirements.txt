@@ -1,4 +1,5 @@
 streamlit>=1.35.0
 pandas>=2.0.0
-core_utils @ file:///packages/core_utils
-# Add project-specific deps below
+# core_utils is pre-installed via pip install -e packages/core_utils in CI and locally.
+# Streamlit Cloud: add core_utils as a git dependency or publish to PyPI when ready.
+# Add project-specific deps below:
