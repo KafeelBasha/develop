@@ -1,0 +1,5 @@
+google-adk>=1.0
+streamlit>=1.40
+pyyaml
+python-dateutil
+pydantic>=2
