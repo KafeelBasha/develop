@@ -27,6 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.find.outputs.matrix }}
+      has_apps: ${{ steps.find.outputs.has_apps }}
     steps:
       - uses: actions/checkout@v4
 
@@ -36,11 +37,13 @@ jobs:
           # Exclude _template — it is a blueprint, not a deployable app
           apps=$(find projects -path "*/app/streamlit_app.py" ! -path "projects/_template/*" | sort | jq -R -s -c 'split("\n") | map(select(length > 0))')
           echo "matrix={\"app\":$apps}" >> "$GITHUB_OUTPUT"
+          echo "has_apps=$(echo "$apps" | jq 'length > 0')" >> "$GITHUB_OUTPUT"
           echo "Found apps: $apps"
 
   validate-apps:
     name: Validate ${{ matrix.app }}
     needs: detect-apps
+    if: ${{ needs.detect-apps.outputs.has_apps == 'true' }}
     runs-on: ubuntu-latest
     strategy:
       matrix: ${{ fromJson(needs.detect-apps.outputs.matrix) }}
