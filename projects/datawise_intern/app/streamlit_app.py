@@ -1,15 +1,18 @@
 import asyncio
-from datetime import date
 import os
 import time
+from datetime import date
 
 import streamlit as st
+from agent import CFG, date_window, find_opportunities
 
 # Automatically load Gemini API key from Streamlit secrets if present
 if "GEMINI_API_KEY" in st.secrets:
     os.environ["GEMINI_API_KEY"] = st.secrets["GEMINI_API_KEY"]
 
-from agent import CFG, date_window, find_opportunities
+
+
+
 
 
 st.set_page_config(page_title="DataWise Intern", page_icon="🎓")
