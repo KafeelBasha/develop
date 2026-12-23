@@ -141,6 +141,8 @@ After merge to `main`, go to **[share.streamlit.io](https://share.streamlit.io)*
 
 Streamlit Cloud auto-syncs from `main` — every future merge deploys automatically.
 
+For `datawise_intern`, add `GOOGLE_API_KEY = "your-key"` under the app's **Settings → Secrets** in Streamlit Cloud. Google ADK expects `GOOGLE_API_KEY`; the app also accepts the older `GEMINI_API_KEY` secret name.
+
 ---
 
 ## Databricks deployment
