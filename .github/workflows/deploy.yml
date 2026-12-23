@@ -102,5 +102,5 @@ jobs:
           echo "  Repo      : KafeelBasha/develop"
           echo "  Branch    : main"
           echo "  File path : ${{ matrix.app }}"
-          echo "  Register  : https://share.streamlit.io -> New app"
+          echo "  Register  : https://share.streamlit.io → New app"
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
