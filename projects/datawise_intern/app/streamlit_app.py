@@ -68,9 +68,12 @@ if submitted:
                 results = cached_search(
                     degree.lower(), city.lower(), country.lower(), date.today().isoformat()
                 )
-        except Exception:
+        except Exception as e:
             log.exception("Opportunity search failed")
-            st.error("Search service is busy or unavailable. Please try again shortly.")
+            if "429" in str(e) or "Resource Exhausted" in str(e):
+                st.warning("Rate limit exceeded. Please wait a moment and try again.")
+            else:
+                st.error("Search service is busy or unavailable. Please try again shortly.")
             results = None
         if results is not None:
             if not results:
