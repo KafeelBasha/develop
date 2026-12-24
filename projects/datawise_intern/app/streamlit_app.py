@@ -1,16 +1,36 @@
 import asyncio
+import importlib
+import logging
 import os
 import time
 from datetime import date
 
 import streamlit as st
-from agent import CFG, date_window, find_opportunities
-
-# Automatically load Gemini API key from Streamlit secrets if present
-if "GEMINI_API_KEY" in st.secrets:
-    os.environ["GEMINI_API_KEY"] = st.secrets["GEMINI_API_KEY"]
 
 st.set_page_config(page_title="DataWise Intern", page_icon="🎓")
+
+log = logging.getLogger(__name__)
+
+
+def _configure_google_api_key() -> bool:
+    api_key = os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY")
+    try:
+        api_key = api_key or st.secrets.get("GOOGLE_API_KEY") or st.secrets.get("GEMINI_API_KEY")
+    except FileNotFoundError:
+        pass
+
+    if api_key:
+        # Google ADK / google-genai read GOOGLE_API_KEY, not GEMINI_API_KEY.
+        os.environ["GOOGLE_API_KEY"] = api_key
+    return bool(api_key)
+
+
+API_KEY_CONFIGURED = _configure_google_api_key()
+agent = importlib.import_module("agent")
+CFG = agent.CFG
+date_window = agent.date_window
+find_opportunities = agent.find_opportunities
+
 st.title("🎓 Internship & Project Finder")
 
 start, end = date_window()
@@ -37,6 +57,8 @@ if submitted:
     degree, city, country = degree.strip(), city.strip(), country.strip() or CFG["default_country"]
     if not degree and not city:
         st.warning("Please enter your degree and/or a city.")
+    elif not API_KEY_CONFIGURED:
+        st.error("Search is not configured. Add GOOGLE_API_KEY to your Streamlit secrets.")
     elif time.time() - st.session_state.get("last_run", 0) < CFG["limits"]["cooldown_seconds"]:
         st.warning("Please wait a few seconds before searching again.")
     else:
@@ -47,6 +69,7 @@ if submitted:
                     degree.lower(), city.lower(), country.lower(), date.today().isoformat()
                 )
         except Exception as e:
+            log.exception("Opportunity search failed")
             if "429" in str(e) or "Resource Exhausted" in str(e):
                 st.warning("Rate limit exceeded. Please wait a moment and try again.")
             else:
