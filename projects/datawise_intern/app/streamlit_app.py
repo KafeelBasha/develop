@@ -64,4 +64,3 @@ if submitted:
                     f"- {o['relevance_note']}\n- [Apply / View listing]({o['link']})"
                 )
                 st.divider()
-
