@@ -4,7 +4,7 @@ max_duration_months: 6
 window_months_back: 3
 window_months_forward: 3
 models:
-  search: gemini-3.5-flash-lite    # supports Search grounding; 2.5-flash is deprecated
+  search: gemini-2.5-flash-lite   # free-tier Search grounding; older model
   formatter: gemini-3.5-flash-lite # structured output supported; minimal thinking = cheap
 limits:
   cache_ttl_seconds: 21600        # 6h: identical queries cost zero quota
