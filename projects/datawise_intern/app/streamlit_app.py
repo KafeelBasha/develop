@@ -1,9 +1,14 @@
 import asyncio
+import os
 import time
 from datetime import date
 
 import streamlit as st
 from agent import CFG, date_window, find_opportunities
+
+# Automatically load Gemini API key from Streamlit secrets if present
+if "GEMINI_API_KEY" in st.secrets:
+    os.environ["GEMINI_API_KEY"] = st.secrets["GEMINI_API_KEY"]
 
 st.set_page_config(page_title="DataWise Intern", page_icon="🎓")
 st.title("🎓 Internship & Project Finder")
@@ -41,8 +46,11 @@ if submitted:
                 results = cached_search(
                     degree.lower(), city.lower(), country.lower(), date.today().isoformat()
                 )
-        except Exception:
-            st.error("Search service is busy or unavailable. Please try again shortly.")
+        except Exception as e:
+            if "429" in str(e) or "Resource Exhausted" in str(e):
+                st.warning("Rate limit exceeded. Please wait a moment and try again.")
+            else:
+                st.error("Search service is busy or unavailable. Please try again shortly.")
             results = None
         if results is not None:
             if not results:
